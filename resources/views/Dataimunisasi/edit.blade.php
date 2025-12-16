@@ -1,0 +1,124 @@
+@extends('layouts.app')
+
+@push('styles')
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+    .card {
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+    }
+    label {
+        font-weight: 500;
+        color: #334155;
+    }
+    .form-control {
+        border-radius: 10px;
+    }
+    .btn {
+        border-radius: 10px;
+    }
+</style>
+@endpush
+
+@section('content')
+<div class="container mt-4">
+
+    {{-- Header --}}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary mb-0">
+            <i class="bi bi-pencil-square me-2"></i> Edit Data Imunisasi
+        </h3>
+        <a href="{{ route('dataimunisasi.index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Kembali
+        </a>
+    </div>
+
+    {{-- Alert Error --}}
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <strong><i class="bi bi-exclamation-triangle"></i> Terjadi kesalahan:</strong>
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    {{-- Card Form --}}
+    <div class="card shadow-sm p-4">
+        <form action="{{ route('dataimunisasi.update', $dataImunisasi->id) }}" method="POST">
+            @csrf
+            @method('PUT')
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label>Kode Imunisasi <span class="text-danger">*</span></label>
+                    <input type="text" name="kode_imunisasi" class="form-control"
+                        value="{{ old('kode_imunisasi', $dataImunisasi->kode_imunisasi) }}" required>
+                </div>
+                <div class="col-md-8">
+                    <label>Nama Imunisasi <span class="text-danger">*</span></label>
+                    <input type="text" name="nama_imunisasi" class="form-control"
+                        value="{{ old('nama_imunisasi', $dataImunisasi->nama_imunisasi) }}" required>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label>Jenis Vaksin</label>
+                    <input type="text" name="jenis_vaksin" class="form-control"
+                        value="{{ old('jenis_vaksin', $dataImunisasi->jenis_vaksin) }}">
+                </div>
+                <div class="col-md-4">
+                    <label>Dosis</label>
+                    <input type="text" name="dosis" class="form-control"
+                        value="{{ old('dosis', $dataImunisasi->dosis) }}">
+                </div>
+                <div class="col-md-4">
+                    <label>Usia Anjuran</label>
+                    <input type="text" name="usia_anjuran" class="form-control"
+                        value="{{ old('usia_anjuran', $dataImunisasi->usia_anjuran) }}">
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label>Interval Pemberian</label>
+                    <input type="text" name="interval_pemberian" class="form-control"
+                        value="{{ old('interval_pemberian', $dataImunisasi->interval_pemberian) }}">
+                </div>
+                <div class="col-md-6">
+                    <label>Sumber Program</label>
+                    <input type="text" name="sumber_program" class="form-control"
+                        value="{{ old('sumber_program', $dataImunisasi->sumber_program) }}">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label>Deskripsi / Tujuan Imunisasi</label>
+                <textarea name="deskripsi" class="form-control" rows="3"
+                    placeholder="contoh: Mencegah penyakit difteri, tetanus, hepatitis B, dll.">{{ old('deskripsi', $dataImunisasi->deskripsi) }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label>Catatan Khusus</label>
+                <textarea name="catatan_khusus" class="form-control" rows="2"
+                    placeholder="contoh: Tidak diberikan jika anak sedang demam tinggi.">{{ old('catatan_khusus', $dataImunisasi->catatan_khusus) }}</textarea>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+                <input class="form-check-input" type="checkbox" name="wajib" id="wajib"
+                    {{ old('wajib', $dataImunisasi->wajib) ? 'checked' : '' }}>
+                <label class="form-check-label fw-semibold" for="wajib">Tandai sebagai vaksin wajib</label>
+            </div>
+
+            <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-success px-4">
+                    <i class="bi bi-save2 me-1"></i> Simpan Perubahan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
