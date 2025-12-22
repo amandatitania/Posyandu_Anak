@@ -2,63 +2,98 @@
 
 @push('styles')
 <style>
+    /* ==========================
+       CARD DASAR
+    ========================== */
     .announcement-card{
-        border-radius: 16px;
-        border: 1px solid #e5e7eb;
-        transition: box-shadow .2s ease, transform .15s ease, border-color .2s ease;
-    }
-    .announcement-card:hover{
-        box-shadow: 0 10px 24px rgba(15,23,42,0.08);
-        border-color: #bbf7d0;
-        transform: translateY(-2px);
+        border-radius: 18px;
+        border-left: 8px solid transparent;
+        transition: box-shadow .25s ease, transform .18s ease;
     }
 
+    .announcement-card:hover{
+        box-shadow: 0 16px 34px rgba(15,23,42,.18);
+        transform: translateY(-4px);
+    }
+
+    /* ==========================
+       WARNA BOLD PER CARD
+    ========================== */
+    .card-green{
+        background: linear-gradient(135deg,#bbf7d0,#ecfdf5);
+        border-left-color: #059669;
+    }
+
+    .card-blue{
+        background: linear-gradient(135deg,#bfdbfe,#eff6ff);
+        border-left-color: #2563eb;
+    }
+
+    .card-yellow{
+        background: linear-gradient(135deg,#fde68a,#fffbeb);
+        border-left-color: #d97706;
+    }
+
+    .card-purple{
+        background: linear-gradient(135deg,#ddd6fe,#f5f3ff);
+        border-left-color: #7c3aed;
+    }
+
+    /* ==========================
+       KONTEN
+    ========================== */
     .announcement-date{
-        font-size: .78rem;
-        padding: 3px 10px;
+        font-size: .8rem;
+        padding: 5px 14px;
         border-radius: 999px;
-        background: #ecfdf5;
-        color: #047857;
+        background: rgba(255,255,255,.65);
+        font-weight: 600;
         display: inline-flex;
         align-items: center;
-        gap: .35rem;
+        gap: .4rem;
     }
 
     .announcement-title{
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: #111827;
+        font-size: 1.08rem;
+        font-weight: 800;
+        color: #0f172a;
     }
 
     .announcement-preview{
-        font-size: .86rem;
-        color: #4b5563;
+        font-size: .9rem;
+        color: #334155;
     }
 
     .announcement-badge{
         font-size: .75rem;
         border-radius: 999px;
+        font-weight: 600;
     }
 
     .announcement-toggle{
-        font-size: .8rem;
-        font-weight: 500;
+        font-size: .85rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .announcement-toggle:hover{
+        text-decoration: underline;
     }
 </style>
 @endpush
+
 
 @section('content')
 <div class="container-fluid py-3">
 
     {{-- Header --}}
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
-        <div>
-            <h4 class="fw-bold mb-0">
-                <i class="bi bi-megaphone text-success me-1"></i> Pengumuman Posyandu
-            </h4>
-            <div class="text-muted small">
-                Informasi resmi dari pengurus Posyandu Anak &amp; Balita Mugi Lestari.
-            </div>
+    <div class="mb-3">
+        <h4 class="fw-bold mb-0">
+            <i class="bi bi-megaphone-fill text-success me-1"></i>
+            Pengumuman Posyandu
+        </h4>
+        <div class="text-muted small">
+            Informasi resmi dari pengurus Posyandu Anak &amp; Balita Mugi Lestari.
         </div>
     </div>
 
@@ -70,58 +105,57 @@
         <div class="row g-3">
             @foreach($pengumuman as $item)
                 @php
-                    // Pakai kolom tanggal_publikasi, fallback ke created_at
+                    // ===== TANGGAL =====
                     if (!empty($item->tanggal_publikasi)) {
-                        if ($item->tanggal_publikasi instanceof \Carbon\Carbon) {
-                            $tanggalText = $item->tanggal_publikasi->translatedFormat('d F Y');
-                        } else {
-                            $tanggalText = \Illuminate\Support\Carbon::parse($item->tanggal_publikasi)
-                                ->translatedFormat('d F Y');
-                        }
+                        $tanggalText = \Illuminate\Support\Carbon::parse($item->tanggal_publikasi)
+                            ->translatedFormat('d F Y');
                     } else {
                         $tanggalText = $item->created_at->translatedFormat('d F Y');
                     }
 
-                    // Preview singkat
+                    // ===== PREVIEW =====
                     $isiSingkat = \Illuminate\Support\Str::limit(
                         strip_tags($item->isi ?? ''),
                         180
                     );
 
-                    $collapseId = 'pengumuman-'. $item->id;
+                    $collapseId = 'pengumuman-'.$item->id;
 
-                    // Tandai pengumuman baru (misal 7 hari terakhir)
+                    // ===== BARU =====
                     $isBaru = $item->created_at->gt(now()->subDays(7));
+
+                    // ===== ROTASI WARNA CARD =====
+                    $warnaList = ['card-green','card-blue','card-yellow','card-purple'];
+                    $warnaCard = $warnaList[$loop->index % count($warnaList)];
                 @endphp
 
                 <div class="col-12">
-                    <div class="announcement-card card border-0 shadow-sm">
+                    <div class="card announcement-card {{ $warnaCard }} shadow-sm border-0">
                         <div class="card-body">
 
-                            {{-- Header judul + tanggal + kategori --}}
+                            {{-- Header --}}
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div>
                                     <span class="announcement-date mb-2">
-                                        <i class="bi bi-calendar-event"></i> {{ $tanggalText }}
+                                        <i class="bi bi-calendar-event"></i>
+                                        {{ $tanggalText }}
                                     </span>
 
-                                    <h5 class="announcement-title mb-1 mt-2">
+                                    <h5 class="announcement-title mt-2 mb-1">
                                         {{ $item->judul ?? 'Pengumuman' }}
                                     </h5>
                                 </div>
 
                                 <div class="text-end">
                                     @if(!empty($item->kategori))
-                                        <div>
-                                            <span class="badge announcement-badge bg-success-subtle text-success border">
-                                                {{ $item->kategori }}
-                                            </span>
-                                        </div>
+                                        <span class="badge bg-light text-dark border announcement-badge">
+                                            {{ $item->kategori }}
+                                        </span>
                                     @endif
 
                                     @if($isBaru)
                                         <div class="mt-1">
-                                            <span class="badge announcement-badge bg-primary-subtle text-primary border">
+                                            <span class="badge bg-primary-subtle text-primary border announcement-badge">
                                                 Baru
                                             </span>
                                         </div>
@@ -129,21 +163,19 @@
                                 </div>
                             </div>
 
-                            {{-- Preview singkat --}}
+                            {{-- Preview --}}
                             @if(!empty($isiSingkat))
                                 <p class="announcement-preview mb-2">
                                     {{ $isiSingkat }}
                                 </p>
                             @endif
 
-                            {{-- Tombol untuk buka detail & konten lengkap --}}
+                            {{-- Detail --}}
                             @if(!empty($item->isi))
-                                <a class="announcement-toggle text-success d-inline-flex align-items-center"
+                                <a class="announcement-toggle text-success"
                                    data-bs-toggle="collapse"
                                    href="#{{ $collapseId }}"
-                                   role="button"
-                                   aria-expanded="false"
-                                   aria-controls="{{ $collapseId }}">
+                                   role="button">
                                     Baca selengkapnya
                                     <i class="bi bi-chevron-down ms-1 small"></i>
                                 </a>
@@ -155,6 +187,7 @@
                                     </div>
                                 </div>
                             @endif
+
                         </div>
                     </div>
                 </div>
@@ -162,7 +195,7 @@
         </div>
 
         {{-- Pagination --}}
-        <div class="mt-3">
+        <div class="mt-4">
             {{ $pengumuman->links() }}
         </div>
     @endif

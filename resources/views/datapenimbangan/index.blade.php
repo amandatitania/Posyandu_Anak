@@ -38,7 +38,7 @@
                 Daftar indikator / parameter pengukuran yang digunakan pada penimbangan anak & balita.
             </div>
         </div>
-        
+
 
         <div class="d-flex gap-2 mt-3 mt-md-0">
 
@@ -64,6 +64,12 @@
     @if(session('success'))
         <div class="alert alert-success">
             <i class="bi bi-check-circle me-1"></i> {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-circle me-1"></i> {{ session('error') }}
         </div>
     @endif
 

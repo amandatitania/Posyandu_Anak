@@ -227,19 +227,28 @@
                                 @endif
                             </td>
                             <td class="text-end">
+                                {{-- Tombol Show --}}
+                                <a href="{{ route('imunisasi.show', $item) }}"
+                                   class="btn btn-light border btn-icon text-primary"
+                                   data-bs-toggle="tooltip" title="Detail">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
                                 {{-- Tombol Edit --}}
-                                <a href="{{ route('imunisasi.edit', $item->id) }}"
-                                   class="btn btn-light border btn-icon text-warning">
+                                <a href="{{ route('imunisasi.edit', $item) }}"
+                                   class="btn btn-light border btn-icon text-warning"
+                                   data-bs-toggle="tooltip" title="Edit">
                                     <i class="bi bi-pencil-square"></i>
                                 </a>
 
                                 {{-- Tombol Delete --}}
-                                <form action="{{ route('imunisasi.destroy', $item->id) }}"
+                                <form action="{{ route('imunisasi.destroy', $item) }}"
                                       method="POST" class="d-inline"
                                       onsubmit="return confirm('Yakin ingin menghapus data ini?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="btn btn-light border btn-icon text-danger" type="submit">
+                                    <button class="btn btn-light border btn-icon text-danger" type="submit"
+                                            data-bs-toggle="tooltip" title="Hapus">
                                         <i class="bi bi-trash3"></i>
                                     </button>
                                 </form>

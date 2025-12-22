@@ -86,8 +86,8 @@
             <th>Tanggal</th>
             <th>Nama Anak</th>
             <th>Usia (bln)</th>
-            <th>BB</th>
-            <th>TB</th>
+            <th>Berat Badan</th>
+            <th>Tinggi Badan</th>
             <th>LK</th>
             <th>LILA</th>
             <th>Suhu</th>

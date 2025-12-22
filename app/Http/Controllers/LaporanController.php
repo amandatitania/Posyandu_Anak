@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+
 
 class LaporanController extends Controller
 {
@@ -135,9 +137,38 @@ class LaporanController extends Controller
         $femaleTBU_M2_XY  = $this->makeXY($WHO_TBU['female']['minus2sd']);
 
         // ============================
-        // TABEL (paginate)
-        // ============================
-        $data = $query->orderBy('tanggal','desc')->paginate(10)->withQueryString();
+// TABEL (DATA TERBARU PER ANAK)
+// ============================
+$data = Penimbangan::with('anak')
+    ->whereIn('id', function ($sub) {
+        $sub->select(DB::raw('MAX(id)'))
+            ->from('penimbangans')
+            ->groupBy('anak_id');
+    });
+
+// FILTER
+if ($from) $data->whereDate('tanggal', '>=', $from);
+if ($to)   $data->whereDate('tanggal', '<=', $to);
+if ($gizi) $data->where('status_gizi', $gizi);
+
+if ($jk) {
+    $data->whereHas('anak', fn($q) =>
+        $q->where('jenis_kelamin', $jk)
+    );
+}
+
+if ($q) {
+    $data->whereHas('anak', function ($x) use ($q) {
+        $x->where('nama_lengkap', 'like', "%$q%")
+          ->orWhere('nik', 'like', "%$q%");
+    });
+}
+
+// ⭐ pagination TETAP ADA
+$data = $data
+    ->orderByDesc('updated_at')
+    ->paginate(5)
+    ->withQueryString();
 
         // ============================================
         // ★ FIX UTAMA: Hitung ulang usia untuk TABEL

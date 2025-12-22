@@ -103,6 +103,33 @@
         <div class="form-section-sub">Lengkapi sesuai kartu keluarga</div>
 
         <div class="row g-3">
+
+            {{-- NIK IBU / WARGA --}}
+  <div class="col-md-6">
+    <label class="form-label req">NIK Ibu / Warga</label>
+
+    @if(auth()->user()->role === 'warga')
+        {{-- WARGA: READ ONLY --}}
+        <input type="text"
+               class="form-control"
+               value="{{ $anak->nik_ibu }}"
+               readonly>
+        <input type="hidden" name="nik_ibu" value="{{ $anak->nik_ibu }}">
+        <div class="help">NIK ini terhubung dengan akun Anda.</div>
+    @else
+        {{-- ADMIN / KADER: EDITABLE --}}
+        <input type="text"
+               name="nik_ibu"
+               maxlength="16"
+               inputmode="numeric"
+               oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,16)"
+               class="form-control @error('nik_ibu') is-invalid @enderror"
+               value="{{ old('nik_ibu', $anak->nik_ibu) }}"
+               required>
+        @error('nik_ibu') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        <div class="help">Masukkan NIK orang tua/warga yang bertanggung jawab.</div>
+    @endif
+  </div>
           <div class="col-md-6">
             <label class="form-label req">Nama Ibu</label>
             <input type="text" name="nama_ibu"

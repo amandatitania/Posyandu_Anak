@@ -74,7 +74,7 @@ class DataPenimbanganController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'kode_penimbangan' => ['required', 'max:50', 'unique:datapenimbangans'],
+            'kode_penimbangan' => ['required', 'max:50', 'unique:data_penimbangans'],
             'nama_penimbangan' => ['required', 'max:150'],
             'kategori'         => ['nullable', Rule::in($this->kategoriList)],
             'satuan'           => ['nullable', Rule::in($this->satuanList)],
@@ -97,20 +97,35 @@ class DataPenimbanganController extends Controller
         $validated['wajib'] = (bool) ($validated['wajib'] ?? false);
         $validated['created_by'] = Auth::id();
 
-        DataPenimbangan::create($validated);
+        try {
+            DataPenimbangan::create($validated);
 
-        return redirect()
-            ->route('datapenimbangan.index')
-            ->with('success', 'Indikator berhasil ditambahkan.');
+            return redirect()
+                ->route('datapenimbangan.index')
+                ->with('success', 'Indikator berhasil ditambahkan.');
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Gagal menyimpan data: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * SHOW – Detail indikator.
+     */
+    public function show(DataPenimbangan $datapenimbangan)
+    {
+        return view('datapenimbangan.show', ['data' => $datapenimbangan]);
     }
 
     /**
      * EDIT – Form edit indikator.
      */
-    public function edit(DataPenimbangan $dataPenimbangan)
+    public function edit(DataPenimbangan $datapenimbangan)
     {
         return view('datapenimbangan.edit', [
-            'data'         => $dataPenimbangan,
+            'data'         => $datapenimbangan,
             'kategoriList' => $this->kategoriList,
             'satuanList'   => $this->satuanList,
         ]);
@@ -119,13 +134,13 @@ class DataPenimbanganController extends Controller
     /**
      * UPDATE – Simpan edit.
      */
-    public function update(Request $request, DataPenimbangan $dataPenimbangan)
+    public function update(Request $request, DataPenimbangan $datapenimbangan)
     {
         $validated = $request->validate([
             'kode_penimbangan' => [
                 'required',
                 'max:50',
-                Rule::unique('datapenimbangans')->ignore($dataPenimbangan->id)
+                Rule::unique('data_penimbangans')->ignore($datapenimbangan->id)
             ],
             'nama_penimbangan' => ['required', 'max:150'],
             'kategori'         => ['nullable', Rule::in($this->kategoriList)],
@@ -147,22 +162,35 @@ class DataPenimbanganController extends Controller
 
         $validated['wajib'] = (bool) ($validated['wajib'] ?? false);
 
-        $dataPenimbangan->update($validated);
+        try {
+            $datapenimbangan->update($validated);
 
-        return redirect()
-            ->route('datapenimbangan.index')
-            ->with('success', 'Indikator berhasil diperbarui.');
+            return redirect()
+                ->route('datapenimbangan.index')
+                ->with('success', 'Indikator berhasil diperbarui.');
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Gagal memperbarui data: ' . $e->getMessage());
+        }
     }
 
     /**
      * DELETE.
      */
-    public function destroy(DataPenimbangan $dataPenimbangan)
+    public function destroy(DataPenimbangan $datapenimbangan)
     {
-        $dataPenimbangan->delete();
+        try {
+            $datapenimbangan->delete();
 
-        return redirect()
-            ->route('datapenimbangan.index')
-            ->with('success', 'Indikator berhasil dihapus.');
+            return redirect()
+                ->route('datapenimbangan.index')
+                ->with('success', 'Indikator berhasil dihapus.');
+        } catch (\Exception $e) {
+            return redirect()
+                ->route('datapenimbangan.index')
+                ->with('error', 'Gagal menghapus data: ' . $e->getMessage());
+        }
     }
 }

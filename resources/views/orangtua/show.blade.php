@@ -61,56 +61,56 @@
                 <tbody>
                     <tr>
                         <th><i class="bi bi-house-door me-1 text-muted"></i> No KK</th>
-                        <td>{{ $orangTua->no_kk }}</td>
+                        <td>{{ $orangtua->no_kk }}</td>
                     </tr>
 
                     <tr>
                         <th><i class="bi bi-credit-card-2-front me-1 text-muted"></i> NIK Ibu</th>
-                        <td>{{ $orangTua->nik_ibu }}</td>
+                        <td>{{ $orangtua->nik_ibu }}</td>
                     </tr>
 
                     <tr>
                         <th><i class="bi bi-person-heart me-1 text-muted"></i> Nama Ibu</th>
-                        <td>{{ $orangTua->nama_ibu }}</td>
+                        <td>{{ $orangtua->nama_ibu }}</td>
                     </tr>
 
                     <tr>
                         <th><i class="bi bi-droplet-half me-1 text-muted"></i> Golongan Darah Ibu</th>
-                        <td>{{ $orangTua->golongan_darah_ibu ?? '—' }}</td>
+                        <td>{{ $orangtua->golongan_darah_ibu ?? '—' }}</td>
                     </tr>
 
                     <tr>
                         <th><i class="bi bi-geo-alt me-1 text-muted"></i> Tempat Lahir Ibu</th>
-                        <td>{{ $orangTua->tempat_lahir_ibu ?? '—' }}</td>
+                        <td>{{ $orangtua->tempat_lahir_ibu ?? '—' }}</td>
                     </tr>
 
                     <tr>
                         <th><i class="bi bi-calendar3 me-1 text-muted"></i> Tanggal Lahir Ibu</th>
                         <td>
-                            {{ $orangTua->tanggal_lahir_ibu
-                                ? \Carbon\Carbon::parse($orangTua->tanggal_lahir_ibu)->translatedFormat('d F Y')
+                            {{ $orangtua->tanggal_lahir_ibu
+                                ? \Carbon\Carbon::parse($orangtua->tanggal_lahir_ibu)->translatedFormat('d F Y')
                                 : '—' }}
                         </td>
                     </tr>
 
                     <tr>
                         <th><i class="bi bi-credit-card me-1 text-muted"></i> NIK Ayah</th>
-                        <td>{{ $orangTua->nik_ayah }}</td>
+                        <td>{{ $orangtua->nik_ayah }}</td>
                     </tr>
 
                     <tr>
                         <th><i class="bi bi-person-badge me-1 text-muted"></i> Nama Ayah</th>
-                        <td>{{ $orangTua->nama_ayah }}</td>
+                        <td>{{ $orangtua->nama_ayah }}</td>
                     </tr>
 
                     <tr>
                         <th><i class="bi bi-geo me-1 text-muted"></i> Alamat</th>
-                        <td>{{ $orangTua->alamat }}</td>
+                        <td>{{ $orangtua->alamat }}</td>
                     </tr>
 
                     <tr>
                         <th><i class="bi bi-telephone me-1 text-muted"></i> Nomor Telepon</th>
-                        <td>{{ $orangTua->no_telp ?? '—' }}</td>
+                        <td>{{ $orangtua->no_telp ?? '—' }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -118,7 +118,7 @@
 
         <div class="card-footer bg-white text-end">
             {{-- WAJIB: pakai ID agar tidak error --}}
-            <a href="{{ route('orangtua.edit', $orangTua) }}" class="btn btn-primary btn-rounded">
+            <a href="{{ route('orangtua.edit', $orangtua) }}" class="btn btn-primary btn-rounded">
     <i class="bi bi-pencil-square me-1"></i> Edit Data
 </a>
 

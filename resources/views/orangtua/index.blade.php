@@ -59,36 +59,36 @@
             </tr>
           </thead>
           <tbody>
-            @forelse ($orangTuas as $index => $orangTua)
+            @forelse ($orangTuas as $index => $orangtua)
               <tr>
                 <td>{{ $index + $orangTuas->firstItem() }}</td>
-                <td class="fw-semibold">{{ $orangTua->no_kk }}</td>
+                <td class="fw-semibold">{{ $orangtua->no_kk }}</td>
                 <td>
-                  <a href="{{ route('orangtua.show', $orangTua) }}" class="text-decoration-none fw-semibold">
-                    {{ $orangTua->nama_ibu }}
+                  <a href="{{ route('orangtua.show', $orangtua) }}" class="text-decoration-none fw-semibold">
+                    {{ $orangtua->nama_ibu }}
                   </a>
                 </td>
-                <td>{{ $orangTua->nama_ayah }}</td>
-                <td>{{ $orangTua->alamat }}</td>
-                <td>{{ $orangTua->no_telp }}</td>
+                <td>{{ $orangtua->nama_ayah }}</td>
+                <td>{{ $orangtua->alamat }}</td>
+                <td>{{ $orangtua->no_telp }}</td>
 
                 <td class="text-end">
                   {{-- Detail --}}
-                  <a href="{{ route('orangtua.show', $orangTua) }}"
+                  <a href="{{ route('orangtua.show', $orangtua) }}"
                      class="btn-icon btn-eye"
                      data-bs-toggle="tooltip" data-bs-placement="top" title="Detail">
                     <i class="bi bi-eye"></i>
                   </a>
 
                   {{-- Edit --}}
-                  <a href="{{ route('orangtua.edit', $orangTua) }}"
+                  <a href="{{ route('orangtua.edit', $orangtua) }}"
                      class="btn-icon btn-edit"
                      data-bs-toggle="tooltip" data-bs-placement="top" title="Edit">
                     <i class="bi bi-pencil-square"></i>
                   </a>
 
                   {{-- Hapus --}}
-                  <form action="{{ route('orangtua.destroy', $orangTua) }}" method="POST" class="d-inline"
+                  <form action="{{ route('orangtua.destroy', $orangtua) }}" method="POST" class="d-inline"
                         onsubmit="return confirm('Yakin ingin menghapus data ini?')">
                     @csrf
                     @method('DELETE')

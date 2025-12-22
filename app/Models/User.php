@@ -10,32 +10,39 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    /**
-     * Kolom yang boleh diisi (mass assignment)
-     */
+    
     protected $fillable = [
         'name',
         'email',
         'password',
-        'role', // ✅ tambahkan ini agar field role ikut terbaca
+        'role',
+        'nik_warga', // ✅ PENTING
     ];
 
-    /**
-     * Kolom yang disembunyikan
-     */
+
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Casting tipe data
-     */
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Relasi: 1 warga bisa punya banyak anak
+     */
+    public function anak()
+    {
+        return $this->hasMany(
+            Anak::class,
+            'nik_ibu',   // kolom di tabel anak
+            'nik_warga'   // kolom di tabel users
+        );
     }
 }

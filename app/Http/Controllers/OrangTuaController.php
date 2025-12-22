@@ -57,40 +57,40 @@ class OrangTuaController extends Controller
      * Display the specified resource.
      * Menampilkan detail data orang tua.
      */
-    public function show(OrangTua $orangTua)
+    public function show(OrangTua $orangtua)
     {
-        return view('orangtua.show', compact('orangTua'));
+        return view('orangtua.show', compact('orangtua'));
     }
 
     /**
      * Show the form for editing the specified resource.
      * Menampilkan form edit data orang tua.
      */
-    public function edit(OrangTua $orangTua)
+    public function edit(OrangTua $orangtua)
     {
-        return view('orangtua.edit', compact('orangTua'));
+        return view('orangtua.edit', compact('orangtua'));
     }
 
     /**
      * Update the specified resource in storage.
      * Menyimpan perubahan data ke database.
      */
-    public function update(Request $request, OrangTua $orangTua)
+    public function update(Request $request, OrangTua $orangtua)
     {
         $request->validate([
-            'no_kk' => 'required|unique:orang_tuas,no_kk,' . $orangTua->id,
-            'nik_ibu' => 'required|unique:orang_tuas,nik_ibu,' . $orangTua->id,
+            'no_kk' => 'required|unique:orang_tuas,no_kk,' . $orangtua->id,
+            'nik_ibu' => 'required|unique:orang_tuas,nik_ibu,' . $orangtua->id,
             'nama_ibu' => 'required',
             'golongan_darah_ibu' => 'nullable',
             'tempat_lahir_ibu' => 'nullable',
             'tanggal_lahir_ibu' => 'nullable|date',
-            'nik_ayah' => 'required|unique:orang_tuas,nik_ayah,' . $orangTua->id,
+            'nik_ayah' => 'required|unique:orang_tuas,nik_ayah,' . $orangtua->id,
             'nama_ayah' => 'required',
             'alamat' => 'required',
             'no_telp' => 'nullable',
         ]);
 
-        $orangTua->update($request->all());
+        $orangtua->update($request->all());
 
         return redirect()->route('orangtua.index')
             ->with('success', 'Data orang tua berhasil diperbarui!');
@@ -100,9 +100,9 @@ class OrangTuaController extends Controller
      * Remove the specified resource from storage.
      * Menghapus data dari database.
      */
-    public function destroy(OrangTua $orangTua)
+    public function destroy(OrangTua $orangtua)
     {
-        $orangTua->delete();
+        $orangtua->delete();
 
         return redirect()->route('orangtua.index')
             ->with('success', 'Data orang tua berhasil dihapus!');

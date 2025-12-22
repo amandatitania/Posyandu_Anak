@@ -37,24 +37,17 @@ class ImunisasiController extends Controller
         ]);
 
         // 🔹 Ambil nama dari tabel master (sesuai pilihan user)
-        $master = DataImunisasi::findOrFail($data['data_imunisasi_id']);
-        // Ambil nama imunisasi
-$master = DataImunisasi::find($request->data_imunisasi_id);
+        $master = DataImunisasi::find($data['data_imunisasi_id']);
 
-if (!$master) {
-    return back()->with('error', 'Jenis imunisasi tidak ditemukan di tabel master.');
-}
+        if (!$master) {
+            return back()->with('error', 'Jenis imunisasi tidak ditemukan di tabel master.');
+        }
 
-// Isi kolom jenis
-$data['jenis'] = $master->nama_imunisasi;
+        // Isi kolom jenis
+        $data['jenis'] = $master->nama_imunisasi;
 
-// Cek apakah nilai jenis berhasil terbentuk
-if (empty($data['jenis'])) {
-    return back()->with('error', 'Gagal mengisi kolom jenis imunisasi.');
-}
-
-unset($data['data_imunisasi_id']);
-
+        // Hapus data_imunisasi_id karena tidak ada di fillable
+        unset($data['data_imunisasi_id']);
 
         // 🔹 Upload foto jika ada
         if ($request->hasFile('foto_bukti')) {
@@ -69,6 +62,16 @@ unset($data['data_imunisasi_id']);
             ->with('success', 'Data imunisasi berhasil ditambahkan.');
     }
 
+
+    /**
+     * ================================
+     * HALAMAN DETAIL/SHOW
+     * ================================
+     */
+    public function show(Imunisasi $imunisasi)
+    {
+        return view('imunisasi.show', compact('imunisasi'));
+    }
 
     /**
      * ================================

@@ -180,6 +180,7 @@
     .topbar{
       background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 14px; display:flex; align-items:center; gap:12px;
     }
+
     .actions{display:flex; align-items:center; gap:8px; margin-left:auto;}
     .actions .btn-icon{
       width:38px;height:38px;border-radius:12px;border:1px solid var(--line); background:var(--icon-bg); display:grid; place-items:center;
@@ -228,6 +229,13 @@
       width:8px; height:8px; border-radius:999px; background:#ef4444;
       box-shadow:0 0 0 2px var(--icon-bg);
     }
+
+
+/* FIX DROPDOWN PROFILE TIDAK MUNCUL */
+.dropdown-menu {
+    z-index: 9999 !important;
+}
+
   </style>
   @stack('styles')
 </head>

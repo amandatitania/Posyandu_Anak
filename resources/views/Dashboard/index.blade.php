@@ -75,17 +75,7 @@ body {
     box-shadow:0 4px 18px rgba(15,23,42,.08);
     transition:.25s;
 }
-.search-modern:hover{
-    box-shadow:0 6px 22px rgba(15,23,42,.12);
-}
-.search-modern input {
-    border:none;
-    outline:none;
-    width:100%;
-    margin-left:8px;
-    font-size:.92rem;
-    color:var(--text);
-}
+
 
 /* KPI */
 .kpi {
@@ -242,11 +232,7 @@ body {
         <div class="dashboard-header-subtitle muted">Posyandu Anak &amp; Balita</div>
     </div>
 
-    <div class="search-modern mt-2 mt-md-0">
-        <i class="bi bi-search text-muted"></i>
-        <input id="globalSearch" placeholder="Cari event / kegiatan...">
-    </div>
-</div>
+    
 
 
 {{-- KPI --}}
@@ -766,5 +752,6 @@ if(searchInput){
 }
 </script>
 @endpush
+
 
 

@@ -108,7 +108,11 @@
             </div>
 
             <div class="form-check form-switch mb-4">
-                <input class="form-check-input" type="checkbox" name="wajib" id="wajib"
+                {{-- kalau tidak dicentang, kirim 0 --}}
+                <input type="hidden" name="wajib" value="0">
+
+                {{-- kalau dicentang, kirim 1 --}}
+                <input class="form-check-input" type="checkbox" name="wajib" id="wajib" value="1"
                     {{ old('wajib', $dataImunisasi->wajib) ? 'checked' : '' }}>
                 <label class="form-check-label fw-semibold" for="wajib">Tandai sebagai vaksin wajib</label>
             </div>

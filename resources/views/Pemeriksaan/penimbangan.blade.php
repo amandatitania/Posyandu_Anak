@@ -134,74 +134,113 @@
     <div class="tab-content">
 
         {{-- ============================ --}}
-        {{-- TAB 1 — TABEL DATA --}}
-        {{-- ============================ --}}
-        <div class="tab-pane fade show active" id="panel-data">
+{{-- TAB 1 — TABEL DATA --}}
+{{-- ============================ --}}
+<div class="tab-pane fade show active" id="panel-data">
 
-            <div class="cardish mb-4">
+    <div class="cardish mb-4">
 
-                <div class="card-header-green">
-                    <h5 class="fw-bold mb-0">Tabel Data Penimbangan</h5>
-                    <small class="opacity-75">Daftar lengkap penimbangan anak</small>
-                </div>
+        <div class="card-header-green">
+            <h5 class="fw-bold mb-0">Data Penimbangan</h5>
+            <small class="opacity-75">Catatan hasil penimbangan anak & balita</small>
+        </div>
 
-                <div class="card-body-custom p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
+        <div class="card-body-custom p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
 
-                            <thead class="green-head text-center">
-                                <tr>
-                                    <th>No</th>
-                                    <th>Tanggal</th>
-                                    <th>Nama Anak</th>
-                                    <th>Tanggal Lahir</th>
-                                    <th>Usia</th>
-                                    <th>BB</th>
-                                    <th>TB</th>
-                                    <th>Status Gizi</th>
-                                    <th>Petugas</th>
-                                </tr>
-                            </thead>
+                    <thead class="table-light">
+                        <tr class="text-center">
+                            <th>No</th>
+                            <th>Tanggal</th>
+                            <th>Nama Anak</th>
+                            <th>Usia (bln)</th>
+                            <th>Berat Badan</th>
+                            <th>Tinggi Badan</th>
+                            <th>LK</th>
+                            <th>LILA</th>
+                            <th>Suhu</th>
+                            <th>Status Gizi</th>
+                            <th>Petugas</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
 
-                            <tbody class="text-center">
-                                @forelse($penimbangans as $row)
-                                <tr>
-                                    <td>{{ $loop->iteration }}</td>
-                                    <td>{{ \Carbon\Carbon::parse($row->tanggal)->translatedFormat('d M Y') }}</td>
-                                    <td>{{ $row->anak->nama_lengkap ?? '—' }}</td>
-                                    <td>{{ $row->anak->tanggal_lahir ?? '—' }}</td>
-                                    <td>{{ $row->usia_bulan ? $row->usia_bulan . ' bln' : '—' }}</td>
-                                    <td>{{ $row->berat_badan ?? '—' }}</td>
-                                    <td>{{ $row->tinggi_badan ?? '—' }}</td>
+                    <tbody>
+                    @forelse($penimbangans as $row)
+                        <tr class="text-center">
+                            <td>{{ $loop->iteration }}</td>
 
-                                    <td>
-                                        @php
-                                            $badge = match($row->status_gizi){
-                                                'Normal'      => 'success',
-                                                'Gizi Kurang' => 'warning',
-                                                'Gizi Buruk'  => 'danger',
-                                                default       => 'secondary'
-                                            };
-                                        @endphp
-                                        <span class="badge bg-{{ $badge }}">{{ $row->status_gizi ?? '—' }}</span>
-                                    </td>
+                            <td>{{ \Carbon\Carbon::parse($row->tanggal)->translatedFormat('d M Y') }}</td>
 
-                                    <td>{{ $row->petugas ?? '—' }}</td>
-                                </tr>
+                            <td class="fw-semibold">
+                                {{ optional($row->anak)->nama_lengkap ?? '—' }}
+                            </td>
 
-                                @empty
-                                <tr>
-                                    <td colspan="9" class="py-4 text-muted">Belum ada data penimbangan.</td>
-                                </tr>
-                                @endforelse
-                            </tbody>
+                            <td>{{ $row->usia_bulan ? $row->usia_bulan.' bln' : '—' }}</td>
+                            <td>{{ $row->berat_badan ?? '—' }}</td>
+                            <td>{{ $row->tinggi_badan ?? '—' }}</td>
+                            <td>{{ $row->lingkar_kepala ?? '—' }}</td>
+                            <td>{{ $row->lila ?? '—' }}</td>
+                            <td>{{ $row->suhu_tubuh ?? '—' }}</td>
 
-                        </table>
-                    </div>
-                </div>
+                            <td>
+                                @php
+                                    $badge = [
+                                        'Normal' => 'success',
+                                        'Gizi Kurang' => 'warning',
+                                        'Gizi Buruk' => 'danger',
+                                        'Stunting' => 'danger',
+                                        'Risiko Stunting' => 'warning'
+                                    ][$row->status_gizi] ?? 'secondary';
+                                @endphp
 
+                                <span class="badge bg-{{ $badge }}">
+                                    {{ $row->status_gizi ?? '—' }}
+                                </span>
+                            </td>
+
+                            <td>{{ $row->petugas ?? '—' }}</td>
+
+                            <td>
+                                <div class="btn-group">
+                                    <a href="{{ route('penimbangan.show', $row->id) }}"
+                                       class="btn btn-sm btn-light border" title="Detail">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <a href="{{ route('penimbangan.edit', $row->id) }}"
+                                       class="btn btn-sm btn-warning text-white" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <form action="{{ route('penimbangan.destroy', $row->id) }}"
+                                          method="POST"
+                                          onsubmit="return confirm('Hapus data ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn btn-sm btn-danger" title="Hapus">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="12" class="text-center py-5 text-muted">
+                                <i class="bi bi-inboxes" style="font-size:40px"></i>
+                                <p class="mt-2 mb-0">Belum ada data penimbangan</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                    </tbody>
+
+                </table>
             </div>
         </div>
+    </div>
+</div>
 
 
         {{-- ============================ --}}
@@ -436,6 +475,78 @@
                                 </div>
                             </div>
                         </div>
+
+                        {{-- ===================== --}}
+{{-- WHO (Z-Score & Kategori) --}}
+{{-- ===================== --}}
+<div class="mt-4">
+  <h6 class="fw-bold mb-3">Standar WHO (Opsional)</h6>
+
+  <div class="row g-3">
+    {{-- Z-Score --}}
+    <div class="col-md-4">
+      <label class="form-label">Z BB/U</label>
+      <input type="number" step="0.01" name="z_bb_u"
+             class="form-control"
+             value="{{ old('z_bb_u') }}"
+             placeholder="contoh: -1.25">
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Z TB/U</label>
+      <input type="number" step="0.01" name="z_tb_u"
+             class="form-control"
+             value="{{ old('z_tb_u') }}"
+             placeholder="contoh: -2.10">
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Z BB/TB</label>
+      <input type="number" step="0.01" name="z_bb_tb"
+             class="form-control"
+             value="{{ old('z_bb_tb') }}"
+             placeholder="contoh: 0.45">
+    </div>
+
+    {{-- Kategori --}}
+    <div class="col-md-4">
+      <label class="form-label">Kategori BB/U</label>
+      <input type="text" name="bb_u"
+             class="form-control"
+             value="{{ old('bb_u') }}"
+             placeholder="contoh: Gizi Baik">
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Kategori TB/U</label>
+      <input type="text" name="tb_u"
+             class="form-control"
+             value="{{ old('tb_u') }}"
+             placeholder="contoh: Normal / Stunting">
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Kategori BB/TB</label>
+      <input type="text" name="bb_tb"
+             class="form-control"
+             value="{{ old('bb_tb') }}"
+             placeholder="contoh: Normal / Kurus">
+    </div>
+  </div>
+
+  <small class="text-muted d-block mt-2">
+    Catatan: nilai Z-score & kategori ini tidak akan terisi otomatis kalau belum ada fitur perhitungan WHO.
+  </small>
+</div>
+
+
+<div class="col-12">
+  <label class="form-label">Catatan Perkembangan</label>
+  <textarea name="catatan_perkembangan"
+            class="form-control"
+            placeholder="Catatan umum perkembangan anak">{{ old('catatan_perkembangan') }}</textarea>
+</div>
+
 
 
                         {{-- ========================= --}}

@@ -60,7 +60,7 @@
 
                         {{-- STATUS GIZI (pakai badge biar cepat kebaca) --}}
                         <td>
-                            @php $sbbu = $g->status_bbu ?? '-'; @endphp
+                            @php $sbbu = $g->bb_u ?? '-'; @endphp
                             @if(str_contains($sbbu, 'Baik'))
                                 <span class="badge bg-success">{{ $sbbu }}</span>
                             @elseif(str_contains($sbbu, 'Kurang') || str_contains($sbbu, 'Buruk'))
@@ -73,7 +73,7 @@
                         </td>
 
                         <td>
-                            @php $stbu = $g->status_tbu ?? '-'; @endphp
+                            @php $stbu = $g->tb_u ?? '-'; @endphp
                             @if(str_contains($stbu, 'Normal'))
                                 <span class="badge bg-success">{{ $stbu }}</span>
                             @elseif(str_contains($stbu, 'Pendek') || str_contains($stbu, 'Sangat'))
@@ -84,7 +84,7 @@
                         </td>
 
                         <td>
-                            @php $sbbtb = $g->status_bbtb ?? '-'; @endphp
+                            @php $sbbtb = $g->bb_tb ?? '-'; @endphp
                             @if(str_contains($sbbtb, 'Baik') || str_contains($sbbtb, 'Normal'))
                                 <span class="badge bg-success">{{ $sbbtb }}</span>
                             @elseif(str_contains($sbbtb, 'Kurang') || str_contains($sbbtb, 'Buruk'))

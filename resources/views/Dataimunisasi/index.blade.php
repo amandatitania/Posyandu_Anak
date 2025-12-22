@@ -112,6 +112,12 @@
     </div>
   @endif
 
+  @if(session('error'))
+    <div class="alert alert-danger py-2 px-3 small mb-3">
+      <i class="bi bi-exclamation-circle me-1"></i>{{ session('error') }}
+    </div>
+  @endif
+
   {{-- ===== Table Data ===== --}}
   <div class="card border-0 shadow-sm">
     <div class="card-body p-0">

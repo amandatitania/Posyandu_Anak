@@ -53,6 +53,7 @@ class PemeriksaanController extends Controller
      */
     public function simpanPenimbangan(Request $request)
     {
+
         $data = $request->validate([
             'anak_id'        => ['required', 'exists:anaks,id'],
             'tanggal'        => ['required', 'date'],
@@ -71,14 +72,27 @@ class PemeriksaanController extends Controller
             'motorik_kasar'  => ['nullable', 'string', 'max:50'],
             'motorik_halus'  => ['nullable', 'string', 'max:50'],
             'bahasa'         => ['nullable', 'string', 'max:50'],
-            'sosial'         => ['nullable', 'string', 'max:50'],
+            'sosial'=> ['nullable', 'string', 'max:50'],
+
 
             // Detail SDIDTK (tidak disimpan sebagai kolom sendiri)
             'ket_motorik_kasar' => ['nullable', 'string'],
             'ket_motorik_halus' => ['nullable', 'string'],
             'ket_bahasa'        => ['nullable', 'string'],
-            'ket_sosial'        => ['nullable', 'string'],
+            'ket_sosial' => ['nullable', 'string'],
+
+                        // ===== WHO Z-Score & Kategori =====
+            'z_bb_u'   => ['nullable', 'numeric'],
+            'z_tb_u'   => ['nullable', 'numeric'],
+            'z_bb_tb'  => ['nullable', 'numeric'],
+            'bb_u'     => ['nullable', 'string', 'max:50'],
+            'tb_u'     => ['nullable', 'string', 'max:50'],
+            'bb_tb'    => ['nullable', 'string', 'max:50'],
+
+
         ]);
+
+
 
         // Hitung usia (bulan)
         $anak = Anak::findOrFail($data['anak_id']);

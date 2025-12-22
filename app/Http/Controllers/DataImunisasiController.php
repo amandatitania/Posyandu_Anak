@@ -60,65 +60,110 @@ class DataImunisasiController extends Controller
         // pastikan tersimpan sebagai 0/1 boolean
         $validated['wajib'] = $request->boolean('wajib');
 
-        DataImunisasi::create($validated);
+        try {
+            DataImunisasi::create($validated);
 
-        return redirect()
-            ->route('dataimunisasi.index')
-            ->with('success', 'Data imunisasi berhasil ditambahkan.');
+            return redirect()
+                ->route('dataimunisasi.index')
+                ->with('success', 'Data imunisasi berhasil ditambahkan.');
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Gagal menyimpan data: ' . $e->getMessage());
+        }
     }
 
     /**
      * Tampilkan detail data imunisasi tertentu.
      */
-    public function show(DataImunisasi $dataImunisasi)
+    public function show($id)
     {
-        return view('dataimunisasi.show', compact('dataImunisasi'));
+        try {
+            $dataImunisasi = DataImunisasi::findOrFail($id);
+            return view('dataimunisasi.show', compact('dataImunisasi'));
+        } catch (\Exception $e) {
+            return redirect()
+                ->route('dataimunisasi.index')
+                ->with('error', 'Data imunisasi tidak ditemukan.');
+        }
     }
 
     /**
      * Tampilkan form untuk mengedit data imunisasi.
      */
-    public function edit(DataImunisasi $dataImunisasi)
+    public function edit($id)
     {
-        return view('dataimunisasi.edit', compact('dataImunisasi'));
+        try {
+            $dataImunisasi = DataImunisasi::findOrFail($id);
+            return view('dataimunisasi.edit', compact('dataImunisasi'));
+        } catch (\Exception $e) {
+            return redirect()
+                ->route('dataimunisasi.index')
+                ->with('error', 'Data imunisasi tidak ditemukan.');
+        }
     }
 
     /**
      * Update data imunisasi di database.
      */
-    public function update(Request $request, DataImunisasi $dataImunisasi)
+    public function update(Request $request, $id)
     {
-        $validated = $request->validate([
-            'kode_imunisasi'     => 'required|string|max:20|unique:data_imunisasis,kode_imunisasi,' . $dataImunisasi->id,
-            'nama_imunisasi'     => 'required|string|max:100',
-            'jenis_vaksin'       => 'nullable|string|max:100',
-            'dosis'              => 'nullable|string|max:50',
-            'usia_anjuran'       => 'nullable|string|max:50',
-            'wajib'              => 'nullable|boolean',
-            'interval_pemberian' => 'nullable|string|max:100',
-            'deskripsi'          => 'nullable|string',
-            'sumber_program'     => 'nullable|string|max:100',
-            'catatan_khusus'     => 'nullable|string|max:150',
-        ]);
+        try {
+            $dataImunisasi = DataImunisasi::findOrFail($id);
 
-        $validated['wajib'] = $request->boolean('wajib');
+            $validated = $request->validate([
+                'kode_imunisasi'     => 'required|string|max:20|unique:data_imunisasis,kode_imunisasi,' . $id,
+                'nama_imunisasi'     => 'required|string|max:100',
+                'jenis_vaksin'       => 'nullable|string|max:100',
+                'dosis'              => 'nullable|string|max:50',
+                'usia_anjuran'       => 'nullable|string|max:50',
+                'wajib'              => 'nullable|boolean',
+                'interval_pemberian' => 'nullable|string|max:100',
+                'deskripsi'          => 'nullable|string',
+                'sumber_program'     => 'nullable|string|max:100',
+                'catatan_khusus'     => 'nullable|string|max:150',
+            ]);
 
-        $dataImunisasi->update($validated);
+            $validated['wajib'] = $request->boolean('wajib');
 
-        return redirect()
-            ->route('dataimunisasi.index')
-            ->with('success', 'Data imunisasi berhasil diperbarui.');
+            $dataImunisasi->update($validated);
+
+            return redirect()
+                ->route('dataimunisasi.index')
+                ->with('success', 'Data imunisasi berhasil diperbarui.');
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return redirect()
+                ->route('dataimunisasi.index')
+                ->with('error', 'Data imunisasi tidak ditemukan.');
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Gagal memperbarui data: ' . $e->getMessage());
+        }
     }
 
     /**
      * Hapus data imunisasi dari database.
      */
-    public function destroy(DataImunisasi $dataImunisasi)
+    public function destroy($id)
     {
-        $dataImunisasi->delete();
+        try {
+            $dataImunisasi = DataImunisasi::findOrFail($id);
+            $dataImunisasi->delete();
 
-        return redirect()
-            ->route('dataimunisasi.index')
-            ->with('success', 'Data imunisasi berhasil dihapus.');
+            return redirect()
+                ->route('dataimunisasi.index')
+                ->with('success', 'Data imunisasi berhasil dihapus.');
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return redirect()
+                ->route('dataimunisasi.index')
+                ->with('error', 'Data imunisasi tidak ditemukan.');
+        } catch (\Exception $e) {
+            return redirect()
+                ->route('dataimunisasi.index')
+                ->with('error', 'Gagal menghapus data: ' . $e->getMessage());
+        }
     }
 }

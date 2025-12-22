@@ -68,6 +68,8 @@
         margin-top:14px;
         flex-wrap:wrap;
     }
+
+
     .dashboard-hero-stat-box{
         min-width:120px;
         padding:8px 12px;
@@ -83,6 +85,8 @@
         font-size:1rem;
         font-weight:700;
     }
+
+
 
     /* ====== KARTU DASAR ====== */
     .card-soft{
@@ -352,6 +356,24 @@
                         {{ $anak->count() }}
                     </div>
                 </div>
+
+                {{-- === DROPDOWN PILIH ANAK AKTIF (JIKA LEBIH DARI 1 ANAK) === --}}
+@if($anak->count() > 1)
+    <form method="GET" class="mt-3" style="max-width:260px">
+        <label class="small fw-semibold mb-1">Pilih Anak</label>
+        <select name="anak_id"
+                class="form-select form-select-sm"
+                onchange="this.form.submit()">
+            @foreach($anak as $a)
+                <option value="{{ $a->id }}"
+                    {{ $anakAktif && $anakAktif->id === $a->id ? 'selected' : '' }}>
+                    {{ $a->nama_lengkap }} ({{ $a->umur ?? '-' }})
+                </option>
+            @endforeach
+        </select>
+    </form>
+@endif
+
                 <div class="dashboard-hero-stat-box">
                     <div class="dashboard-hero-stat-label">Riwayat Pemeriksaan</div>
                     <div class="dashboard-hero-stat-value">
@@ -413,12 +435,13 @@
                 </div>
 
                 <div class="col-md-4">
+
                     <div class="card-soft d-flex gap-3 align-items-center">
                         <span class="material-symbol text-success" style="font-size:34px;">weight</span>
                         <div>
                             <div class="small text-muted">Berat Badan</div>
                             <div class="fw-bold h6 mb-0">
-                                {{ $lastCheck?->bb ?? '-' }} <span class="small">kg</span>
+                                {{ $lastCheck?->berat_badan ?? '-' }} <span class="small">kg</span>
                             </div>
                             @if($lastCheck)
                                 <div class="small text-muted">
@@ -435,7 +458,7 @@
                         <div>
                             <div class="small text-muted">Tinggi Badan</div>
                             <div class="fw-bold h6 mb-0">
-                                {{ $lastCheck?->tb ?? '-' }} <span class="small">cm</span>
+                                {{ $lastCheck?->tinggi_badan ?? '-' }} <span class="small">cm</span>
                             </div>
                             @if($lastCheck)
                                 <div class="small text-muted">

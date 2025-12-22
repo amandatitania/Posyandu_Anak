@@ -16,13 +16,53 @@ class DashboardWargaController extends Controller
     {
         $user = Auth::user();
 
-        // 1. Ambil semua anak milik user
-        $anak = Anak::where('user_id', $user->id)
-            ->orderBy('nama_lengkap')
+        /**
+         * ==================================================
+         * 🔗 AUTO-LINK DATA ANAK KE USER (BERDASARKAN NIK IBU)
+         * ==================================================
+         */
+        if ($user->role === 'warga' && !empty($user->nik_warga)) {
+            Anak::where('nik_ibu', $user->nik_warga)
+                ->whereNull('user_id')
+                ->update(['user_id' => $user->id]);
+        }
+
+        /**
+         * ==================================================
+         * 1. AMBIL SEMUA ANAK MILIK WARGA
+         * ==================================================
+         */
+        $anak = Anak::where('nik_ibu', $user->nik_warga)
+            ->orderBy('nama_lengkap', 'asc')
             ->get();
 
-        $anakAktif = $anak->first();
+        /**
+         * ==================================================
+         * 2. SIMPAN ANAK AKTIF KE SESSION (DARI DROPDOWN)
+         * ==================================================
+         */
+        if (request()->filled('anak_id')) {
+            session(['anak_aktif_id' => request('anak_id')]);
+        }
 
+        /**
+         * ==================================================
+         * 3. TENTUKAN ANAK AKTIF (SESSION → DEFAULT)
+         * ==================================================
+         */
+        $anakAktif = null;
+
+        if ($anak->count() > 0) {
+            $anakAktif =
+                $anak->firstWhere('id', session('anak_aktif_id'))
+                ?? $anak->first();
+        }
+
+        /**
+         * ==================================================
+         * INIT DEFAULT VALUE
+         * ==================================================
+         */
         $tanggal        = [];
         $berat          = [];
         $tinggi         = [];
@@ -30,8 +70,13 @@ class DashboardWargaController extends Controller
         $riwayatCount   = 0;
         $totalImunisasi = 0;
 
+        /**
+         * ==================================================
+         * 4. DATA PENIMBANGAN ANAK AKTIF
+         * ==================================================
+         */
         if ($anakAktif) {
-            // 2. Riwayat penimbangan anak aktif
+
             $riwayat = Penimbangan::where('anak_id', $anakAktif->id)
                 ->orderBy('tanggal', 'asc')
                 ->get();
@@ -46,59 +91,63 @@ class DashboardWargaController extends Controller
                 })
                 ->toArray();
 
-            $berat  = $riwayat->pluck('bb')->toArray();
-            $tinggi = $riwayat->pluck('tb')->toArray();
+            $berat  = $riwayat->pluck('berat_badan')->toArray();
+            $tinggi = $riwayat->pluck('tinggi_badan')->toArray();
 
             $lastCheck = $riwayat->last();
 
-            // 3. Total imunisasi anak aktif
             $totalImunisasi = Imunisasi::where('anak_id', $anakAktif->id)->count();
         }
 
-        // 4. Event untuk kalender
-        $events = Event::orderBy('tanggal', 'asc')->get();
+        /**
+         * ==================================================
+         * 5. EVENT UNTUK KALENDER
+         * ==================================================
+         */
+        $calendarEvents = Event::orderBy('tanggal', 'asc')
+            ->get()
+            ->map(function ($e) {
+                $tanggal = $e->tanggal instanceof Carbon
+                    ? $e->tanggal
+                    : Carbon::parse($e->tanggal);
 
-        $calendarEvents = $events->map(function ($e) {
-            $tanggal = $e->tanggal instanceof Carbon
-                ? $e->tanggal
-                : Carbon::parse($e->tanggal);
+                return [
+                    'date'        => $tanggal->format('Y-m-d'),
+                    'title'       => $e->judul
+                        ?? $e->nama_kegiatan
+                        ?? 'Kegiatan Posyandu',
+                    'description' => $e->deskripsi
+                        ?? $e->keterangan
+                        ?? null,
+                ];
+            });
 
-            // === Fallback judul: pakai field yang ada ===
-            $judulEvent =
-                $e->judul
-                ?? $e->nama_kegiatan
-                ?? $e->title
-                ?? 'Kegiatan Posyandu';
-
-            $deskripsi =
-                $e->deskripsi
-                ?? $e->keterangan
-                ?? null;
-
-            return [
-                'date'        => $tanggal->format('Y-m-d'),
-                'title'       => $judulEvent,
-                'description' => $deskripsi,
-            ];
-        })->values();
-
-        // 5. Event terdekat untuk list di samping kalender
+        /**
+         * ==================================================
+         * 6. EVENT TERDEKAT
+         * ==================================================
+         */
         $upcomingEvents = Event::whereDate('tanggal', '>=', now()->toDateString())
             ->orderBy('tanggal', 'asc')
-            ->take(3)
+            ->limit(3)
             ->get();
 
-        return view('warga.dashboard', [
-            'anak'            => $anak,
-            'anakAktif'       => $anakAktif,
-            'tanggal'         => $tanggal,
-            'berat'           => $berat,
-            'tinggi'          => $tinggi,
-            'lastCheck'       => $lastCheck,
-            'riwayatCount'    => $riwayatCount,
-            'totalImunisasi'  => $totalImunisasi,
-            'calendarEvents'  => $calendarEvents,
-            'upcomingEvents'  => $upcomingEvents,
-        ]);
+        /**
+         * ==================================================
+         * RETURN VIEW
+         * ==================================================
+         */
+        return view('warga.dashboard', compact(
+            'anak',
+            'anakAktif',
+            'tanggal',
+            'berat',
+            'tinggi',
+            'lastCheck',
+            'riwayatCount',
+            'totalImunisasi',
+            'calendarEvents',
+            'upcomingEvents'
+        ));
     }
 }

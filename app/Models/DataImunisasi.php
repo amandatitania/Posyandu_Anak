@@ -20,4 +20,8 @@ class DataImunisasi extends Model
         'sumber_program',
         'catatan_khusus',
     ];
+
+    protected $casts = [
+        'wajib' => 'boolean',
+    ];
 }

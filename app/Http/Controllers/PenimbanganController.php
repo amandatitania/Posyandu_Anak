@@ -4,68 +4,92 @@ namespace App\Http\Controllers;
 
 use App\Models\Anak;
 use App\Models\Penimbangan;
+use App\Models\Perkembangan;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
 class PenimbanganController extends Controller
 {
     /**
-     * Tampilkan daftar penimbangan (dengan filter opsional).
-     * Query param yang didukung:
-     * - anak_id
-     * - dari (YYYY-MM-DD)
-     * - sampai (YYYY-MM-DD)
+     * Daftar penimbangan
      */
     public function index(Request $request)
     {
         $query = Penimbangan::with('anak')->orderByDesc('tanggal');
 
-        // Filter berdasarkan anak
+
         if ($request->filled('anak_id')) {
             $query->where('anak_id', $request->anak_id);
         }
 
-        // Filter tanggal dari
+
         if ($request->filled('dari')) {
             $query->whereDate('tanggal', '>=', $request->dari);
         }
 
-        // Filter tanggal sampai
+
         if ($request->filled('sampai')) {
             $query->whereDate('tanggal', '<=', $request->sampai);
         }
 
+
         $penimbangans = $query->paginate(15)->withQueryString();
 
-        // Data anak untuk dropdown filter
         $anakList = Anak::orderBy('nama_lengkap')->get(['id', 'nama_lengkap']);
+
 
         return view('penimbangan.index', compact('penimbangans', 'anakList'));
     }
 
     /**
-     * Form tambah penimbangan.
+     * Form tambah
      */
     public function create()
     {
-        // Data anak untuk dropdown di form
+
         $anakList = Anak::orderBy('nama_lengkap')
             ->get(['id', 'nama_lengkap', 'tanggal_lahir', 'jenis_kelamin', 'nama_ibu']);
 
-        // Opsi status gizi
+
         $statusOptions = [
-            'Normal',
-            'Gizi Kurang',
-            'Gizi Buruk',
-            'Stunting',
-            'Risiko Stunting',
+            'Normal', 'Gizi Kurang', 'Gizi Buruk', 'Stunting', 'Risiko Stunting'
         ];
 
         return view('penimbangan.create', compact('anakList', 'statusOptions'));
     }
 
     /**
-     * Simpan penimbangan baru.
+ * Detail penimbangan
+ */
+public function show(Penimbangan $penimbangan)
+{
+    $penimbangan->load('anak');
+
+    return view('penimbangan.show', compact('penimbangan'));
+}
+
+/**
+ * Form edit penimbangan
+ */
+public function edit(Penimbangan $penimbangan)
+{
+    $anakList = Anak::orderBy('nama_lengkap')
+        ->get(['id', 'nama_lengkap', 'tanggal_lahir', 'jenis_kelamin', 'nama_ibu']);
+
+    $statusOptions = [
+        'Normal', 'Gizi Kurang', 'Gizi Buruk', 'Stunting', 'Risiko Stunting'
+    ];
+
+    return view('penimbangan.edit', compact(
+        'penimbangan',
+        'anakList',
+        'statusOptions'
+    ));
+}
+
+
+    /**
+     * SIMPAN PENIMBANGAN + PERKEMBANGAN (SDIDTK)
      */
     public function store(Request $request)
     {
@@ -73,7 +97,7 @@ class PenimbanganController extends Controller
             'anak_id'        => ['required', 'exists:anaks,id'],
             'tanggal'        => ['required', 'date'],
 
-            // sesuai kolom di tabel & name di form
+
             'berat_badan'    => ['nullable', 'numeric', 'between:0,200'],
             'tinggi_badan'   => ['nullable', 'numeric', 'between:0,250'],
             'lingkar_kepala' => ['nullable', 'numeric', 'between:0,80'],
@@ -83,56 +107,60 @@ class PenimbanganController extends Controller
             'status_gizi'    => ['nullable', 'string', 'max:50'],
             'petugas'        => ['nullable', 'string', 'max:100'],
             'catatan'        => ['nullable', 'string'],
+
+            // ===== SDIDTK =====
+            'motorik_kasar'  => ['nullable', 'string', 'max:50'],
+            'motorik_halus'  => ['nullable', 'string', 'max:50'],
+            'bahasa'         => ['nullable', 'string', 'max:50'],
+            'sosial'         => ['nullable', 'string', 'max:50'],
+            'catatan_perkembangan' => ['nullable', 'string'],
+
+            'z_bb_u'  => ['nullable', 'numeric'],
+'z_tb_u'  => ['nullable', 'numeric'],
+'z_bb_tb' => ['nullable', 'numeric'],
+
         ]);
 
-        // Hitung usia (bulan) dari tanggal lahir anak
+        // Hitung usia bulan
         $anak = Anak::findOrFail($data['anak_id']);
+        $data['usia_bulan'] = $this->hitungUsiaBulan(
+            $anak->tanggal_lahir,
+            $data['tanggal']
+        );
 
-        // Sesuaikan nama kolom tanggal lahir di tabel anaks (di kamu: 'tanggal_lahir')
-        $tglLahir = $anak->tanggal_lahir ?? null;
+        // Hitung status gizi
+        $data['bb_u']  = $this->statusBBU($data['berat_badan'], $data['usia_bulan']);
+        $data['tb_u']  = $this->statusTBU($data['tinggi_badan'], $data['usia_bulan']);
+        $data['bb_tb'] = $this->statusBBTB($data['berat_badan'], $data['tinggi_badan']);
 
-        $data['usia_bulan'] = $this->hitungUsiaBulan($tglLahir, $data['tanggal']);
-
+        // ===== SIMPAN PENIMBANGAN =====
         Penimbangan::create($data);
 
+        // ===== SIMPAN PERKEMBANGAN (SDIDTK) =====
+        if (
+            $request->filled('motorik_kasar') ||
+            $request->filled('motorik_halus') ||
+            $request->filled('bahasa') ||
+            $request->filled('sosial')
+        ) {
+            Perkembangan::create([
+                'anak_id'       => $data['anak_id'],
+                'tanggal'       => $data['tanggal'],
+                'motorik_kasar' => $request->motorik_kasar,
+                'motorik_halus' => $request->motorik_halus,
+                'bahasa'        => $request->bahasa,
+                'sosial'        => $request->sosial,
+                'catatan'       => $request->catatan_perkembangan,
+            ]);
+        }
+
         return redirect()
-            ->route('penimbangan.index')
-            ->with('success', 'Data penimbangan berhasil ditambahkan.');
+            ->route('pemeriksaan.penimbangan')
+            ->with('success', 'Data penimbangan & perkembangan berhasil ditambahkan.');
     }
 
     /**
-     * Detail satu penimbangan.
-     */
-    public function show(Penimbangan $penimbangan)
-    {
-        $penimbangan->load('anak');
-
-        return view('penimbangan.show', compact('penimbangan'));
-    }
-
-    /**
-     * Form edit penimbangan.
-     */
-    public function edit(Penimbangan $penimbangan)
-    {
-        $penimbangan->load('anak');
-
-        $anakList = Anak::orderBy('nama_lengkap')
-            ->get(['id', 'nama_lengkap', 'tanggal_lahir', 'jenis_kelamin', 'nama_ibu']);
-
-        $statusOptions = [
-            'Normal',
-            'Gizi Kurang',
-            'Gizi Buruk',
-            'Stunting',
-            'Risiko Stunting',
-        ];
-
-        return view('penimbangan.edit', compact('penimbangan', 'anakList', 'statusOptions'));
-    }
-
-    /**
-     * Update penimbangan.
+     * Update penimbangan + SDIDTK
      */
     public function update(Request $request, Penimbangan $penimbangan)
     {
@@ -140,55 +168,92 @@ class PenimbanganController extends Controller
             'anak_id'        => ['required', 'exists:anaks,id'],
             'tanggal'        => ['required', 'date'],
 
-            'berat_badan'    => ['nullable', 'numeric', 'between:0,200'],
-            'tinggi_badan'   => ['nullable', 'numeric', 'between:0,250'],
-            'lingkar_kepala' => ['nullable', 'numeric', 'between:0,80'],
-            'lila'           => ['nullable', 'numeric', 'between:0,60'],
-            'suhu_tubuh'     => ['nullable', 'numeric', 'between:30,45'],
+            'berat_badan'    => ['nullable', 'numeric'],
+            'tinggi_badan'   => ['nullable', 'numeric'],
+            'lingkar_kepala' => ['nullable', 'numeric'],
+            'lila'           => ['nullable', 'numeric'],
+            'suhu_tubuh'     => ['nullable', 'numeric'],
 
-            'status_gizi'    => ['nullable', 'string', 'max:50'],
-            'petugas'        => ['nullable', 'string', 'max:100'],
+            'status_gizi'    => ['nullable', 'string'],
+            'petugas'        => ['nullable', 'string'],
             'catatan'        => ['nullable', 'string'],
+
+            'motorik_kasar'  => ['nullable', 'string'],
+            'motorik_halus'  => ['nullable', 'string'],
+            'bahasa'         => ['nullable', 'string'],
+            'sosial'         => ['nullable', 'string'],
+            'catatan_perkembangan' => ['nullable', 'string'],
         ]);
 
         $anak = Anak::findOrFail($data['anak_id']);
-        $tglLahir = $anak->tanggal_lahir ?? null;
+        $data['usia_bulan'] = $this->hitungUsiaBulan(
+            $anak->tanggal_lahir,
+            $data['tanggal']
+        );
 
-        $data['usia_bulan'] = $this->hitungUsiaBulan($tglLahir, $data['tanggal']);
+        $data['bb_u']  = $this->statusBBU($data['berat_badan'], $data['usia_bulan']);
+        $data['tb_u']  = $this->statusTBU($data['tinggi_badan'], $data['usia_bulan']);
+        $data['bb_tb'] = $this->statusBBTB($data['berat_badan'], $data['tinggi_badan']);
 
         $penimbangan->update($data);
 
+        // UPDATE / CREATE PERKEMBANGAN
+        Perkembangan::updateOrCreate(
+            [
+                'anak_id' => $data['anak_id'],
+                'tanggal' => $data['tanggal'],
+            ],
+            [
+
+                'motorik_kasar' => $request->motorik_kasar,
+                'motorik_halus' => $request->motorik_halus,
+                'bahasa'        => $request->bahasa,
+                'sosial'        => $request->sosial,
+                'catatan'       => $request->catatan_perkembangan,
+            ]
+        );
+
         return redirect()
-            ->route('penimbangan.index')
-            ->with('success', 'Data penimbangan berhasil diperbarui.');
+            ->route('pemeriksaan.penimbangan')
+            ->with('success', 'Data penimbangan & perkembangan berhasil diperbarui.');
     }
 
     /**
-     * Hapus penimbangan.
+     * Hapus penimbangan
      */
     public function destroy(Penimbangan $penimbangan)
     {
         $penimbangan->delete();
 
         return redirect()
-            ->route('penimbangan.index')
+            ->route('pemeriksaan.penimbangan')
             ->with('success', 'Data penimbangan berhasil dihapus.');
     }
 
-    /**
-     * Util: hitung usia (bulan) dari tgl lahir & tgl pemeriksaan.
-     */
+    /* ================= UTIL ================= */
+
     private function hitungUsiaBulan($tglLahir, $tglPeriksa): ?int
     {
-        if (!$tglLahir || !$tglPeriksa) {
-            return null;
-        }
+        if (!$tglLahir || !$tglPeriksa) return null;
+        return Carbon::parse($tglLahir)->diffInMonths(Carbon::parse($tglPeriksa));
+    }
 
-        $lahir   = Carbon::parse($tglLahir);
-        $periksa = Carbon::parse($tglPeriksa);
+    private function statusBBU($bb, $usia)
+    {
+        if ($bb === null || $usia === null) return null;
+        return $bb < 10 ? 'Gizi Kurang' : 'Normal';
+    }
 
-        $months  = $lahir->diffInMonths($periksa);
+    private function statusTBU($tb, $usia)
+    {
+        if ($tb === null || $usia === null) return null;
+        return $tb < 80 ? 'Pendek' : 'Normal';
+    }
 
-        return max($months, 0);
+    private function statusBBTB($bb, $tb)
+    {
+        if ($bb === null || $tb === null) return null;
+        $imt = $bb / pow($tb / 100, 2);
+        return $imt < 14 ? 'Kurus' : 'Normal';
     }
 }

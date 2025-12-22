@@ -1,50 +1,40 @@
 <?php
 
-namespace App\Http\Controllers\warga;
+namespace App\Http\Controllers\Warga;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use Illuminate\Http\Request;          // 🔴 INI YANG WAJIB ADA
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class WargaProfilController extends Controller
 {
-    /**
-     * Tampilkan halaman profil warga
-     */
     public function index()
     {
-        $user = auth()->user();
-        return view('warga.profil.index', compact('user'));
+        return view('warga.profil.index', [
+            'user' => Auth::user()
+        ]);
     }
 
-    /**
-     * Update data profil (nama, email, no telepon)
-     */
     public function update(Request $request)
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $request->validate([
-            'name'  => 'required|max:255',
+            'name'  => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,' . $user->id,
-            'phone' => 'nullable|max:15',
+            'phone' => 'nullable|string|max:15',
         ]);
 
-        $user->update([
-            'name'  => $request->name,
-            'email' => $request->email,
-            'phone' => $request->phone,
-        ]);
+        $user->update($request->only('name','email','phone'));
 
         return back()->with('success', 'Profil berhasil diperbarui!');
     }
 
-    /**
-     * Update password pengguna
-     */
     public function updatePassword(Request $request)
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $request->validate([
             'current_password' => 'required',
@@ -62,26 +52,27 @@ class WargaProfilController extends Controller
         return back()->with('success', 'Password berhasil diperbarui!');
     }
 
-    /**
-     * Update foto profil (opsional)
-     */
     public function updatePhoto(Request $request)
-    {
-        $user = auth()->user();
+{
+    $user = Auth::user();
 
-        $request->validate([
-            'photo' => 'required|image|mimes:jpg,jpeg,png|max:2048',
-        ]);
+    $request->validate([
+        'photo' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+    ]);
 
-        // Simpan foto ke folder public/uploads/user
-        $filename = time() . '.' . $request->photo->extension();
-        $request->photo->move(public_path('uploads/user'), $filename);
-
-        // Update database
-        $user->update([
-            'photo' => $filename,
-        ]);
-
-        return back()->with('success', 'Foto profil berhasil diperbarui!');
+    // Hapus foto lama jika ada
+    if ($user->photo && Storage::disk('public')->exists($user->photo)) {
+        Storage::disk('public')->delete($user->photo);
     }
-}
+
+    // Simpan foto baru
+    $path = $request->file('photo')->store('profile', 'public');
+
+    // 🔥 INI PALING PENTING (SEBELUM SAVE)
+    $user->photo = $path;
+
+    // 🔥 WAJIB
+    $user->save();
+
+    return back()->with('success', 'Foto profil berhasil diperbarui!');
+}}

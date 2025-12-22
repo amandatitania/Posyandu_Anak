@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
+use App\Models\User;
+use App\Models\Penimbangan;
 
 class Anak extends Model
 {
@@ -13,8 +15,9 @@ class Anak extends Model
     protected $table = 'anaks';
 
     protected $fillable = [
-        'user_id',          // relasi ke user orang tua
+        'user_id',
         'nik',
+        'nik_ibu',
         'nama_lengkap',
         'tempat_lahir',
         'tanggal_lahir',
@@ -31,13 +34,10 @@ class Anak extends Model
     ];
 
     /**
-     * ================
      * HITUNG UMUR OTOMATIS
-     * ================
      */
     public function getUmurAttribute($value)
     {
-        // kalau diset manual, pakai manual
         if (!is_null($value) && $value !== '') {
             return $value;
         }
@@ -50,22 +50,18 @@ class Anak extends Model
             ? $this->tanggal_lahir
             : Carbon::parse($this->tanggal_lahir);
 
-        $now = now();
-
-        if ($lahir->greaterThan($now)) {
+        if ($lahir->greaterThan(now())) {
             return null;
         }
 
-        $tahun = $lahir->diffInYears($now);
-        $bulan = $lahir->copy()->addYears($tahun)->diffInMonths($now);
+        $tahun = $lahir->diffInYears(now());
+        $bulan = $lahir->copy()->addYears($tahun)->diffInMonths(now());
 
         return "{$tahun} tahun {$bulan} bulan";
     }
 
     /**
-     * ================
-     * RELASI KE USER (ORANG TUA)
-     * ================
+     * RELASI USER (ORANG TUA)
      */
     public function user()
     {
@@ -73,13 +69,21 @@ class Anak extends Model
     }
 
     /**
-     * ================
+     *
      * RELASI PENIMBANGAN
-     * Setiap anak punya banyak pemeriksaan
-     * ================
+     * 
      */
+
     public function penimbangan()
     {
         return $this->hasMany(Penimbangan::class, 'anak_id', 'id');
+    }
+
+    /**
+     * SCOPE: ANAK MILIK WARGA
+     */
+    public function scopeMilikWarga($query, string $nikWarga)
+    {
+        return $query->where('nik_ibu', $nikWarga);
     }
 }

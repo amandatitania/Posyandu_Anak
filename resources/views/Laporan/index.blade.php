@@ -46,25 +46,60 @@
     .muted { color: #6b7280; }
 
     /* ================= TABLE FIX ================= */
-    .table thead th {
-        ext-align: center !important;
+   .table thead th {
+    text-align: center !important;
     vertical-align: middle !important;
 
-    /* === HEADER WARNA SOFT === */
-    background: #eef2f7 !important;     /* warna soft elegan */
-    color: #375079 !important;          /* warna teks */
-    font-weight: 800 !important;        /* bold */
+    background: #eef2f7 !important;
+    color: #375079 !important;
+    font-weight: 800 !important;
     padding-top: 14px !important;
     padding-bottom: 14px !important;
 
-    /* border bawah halus */
+
     border-bottom: 2px solid #96b7df !important;
 
-    /* agar rapi */
+
     letter-spacing: 0.3px;
-    .table tbody td {
-        vertical-align: middle !important;
-    }
+
+}
+
+.table tbody td {
+    vertical-align: middle !important;
+}
+
+/* ================= TABLE ALIGN & WRAP FIX ================= */
+
+/* Tanggal & usia: jangan pecah baris */
+.table td.col-date,
+.table td.col-age {
+    white-space: nowrap;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+/* NIK juga rapikan */
+.table td.col-nik {
+    white-space: nowrap;
+    font-size: 0.9rem;
+}
+
+/* Catatan diperkecil & wrap rapi */
+.table td.col-note {
+    max-width: 280px;        /* batasi lebar */
+    font-size: 0.85rem;      /* perkecil font */
+    line-height: 1.4;
+    white-space: normal;     /* boleh turun baris */
+    word-break: break-word; /* aman untuk teks panjang */
+    color: #374151;
+}
+
+/* Header konsisten */
+.table thead th {
+    white-space: nowrap;
+}
+
+
 </style>
 @endpush
 
@@ -238,8 +273,12 @@
             <tbody>
             @foreach($data as $row)
                 <tr>
-                    <td class="text-center">{{ optional($row->tanggal)->format('Y-m-d') }}</td>
-                    <td class="text-center">{{ optional($row->anak)->nik ?? '-' }}</td>
+                    <td class="text-center col-date">
+    {{ optional($row->tanggal)->format('Y-m-d') }}
+</td>
+                    <td class="text-center col-nik">
+    {{ optional($row->anak)->nik ?? '-' }}
+</td>
                     <td>{{ optional($row->anak)->nama_lengkap ?? '-' }}</td>
                     <td class="text-center">{{ optional($row->anak)->jenis_kelamin ?? '-' }}</td>
 
@@ -270,14 +309,18 @@
                         <span class="badge {{ $cls }}">{{ $row->status_gizi }}</span>
                     </td>
 
-                    <td>{{ $row->catatan ?? '-' }}</td>
+                    <td class="col-note">
+    {{ $row->catatan ?? '-' }}
+</td>
+
                 </tr>
             @endforeach
             </tbody>
         </table>
     </div>
+    {{ $data->links('pagination::bootstrap-5') }}
 
-    <div class="mt-3">{{ $data->links() }}</div>
+
 </div>
 
 @endsection

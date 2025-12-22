@@ -108,6 +108,26 @@
         </div>
       </div>
 
+      {{-- NIK IBU / WARGA --}}
+  @if(auth()->user()->role !== 'warga' || auth()->user()->nik_warga === $anak->nik_ibu)
+  <div class="col-md-4">
+    <div class="label">NIK Ibu / Warga</div>
+    <div class="value d-flex align-items-center gap-2">
+      <span>{{ $anak->nik_ibu ?? '—' }}</span>
+
+      @if($anak->nik_ibu)
+        <button
+          class="btn-icon-sm"
+          title="Salin NIK Ibu"
+          onclick="navigator.clipboard.writeText('{{ $anak->nik_ibu }}')">
+          <i class="bi bi-clipboard"></i>
+        </button>
+      @endif
+    </div>
+  </div>
+  @endif
+</div>
+
       <hr class="hr-soft">
 
       {{-- Metadata --}}

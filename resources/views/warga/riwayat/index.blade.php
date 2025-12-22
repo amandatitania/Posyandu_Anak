@@ -3,230 +3,252 @@
 @section('content')
 
 <style>
-
     body {
-        background: #f1f5f9;
+        background: linear-gradient(180deg, #f1f5f9, #eef2f7);
     }
 
-    /* ==== PAGE TITLE ICON ==== */
-    .title-icon {
-        font-size: 20px;
-        background: #dff8e8;
-        color: #2a8a3e;
-        padding: 10px;
-        border-radius: 12px;
-        margin-right: 8px;
-    }
-
-    /* ==== GENERIC GLASS CARD ==== */
-    .glass-card {
+    /* ================= HEADER ================= */
+    .page-header {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
         border-radius: 18px;
+        padding: 22px 26px;
+        color: #ffffff;
+        box-shadow: 0 10px 26px rgba(0,0,0,.12);
+    }
+
+    .page-header .icon {
+        background: rgba(255,255,255,.25);
+        padding: 12px;
+        border-radius: 14px;
+        font-size: 20px;
+        margin-right: 10px;
+    }
+
+    /* ================= SELECT ================= */
+    .select-wrapper {
+        background: #ffffff;
+        padding: 18px;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(0,0,0,.08);
+    }
+
+    .select-modern {
+        border-radius: 12px;
+        padding: 10px 14px;
+        border: 1px solid #cbd5e1;
+        font-size: 14px;
+    }
+
+    /* ================= ANAK CARD ================= */
+    .anak-active-card {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        color: #ffffff;
+        border-radius: 18px;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 10px 26px rgba(0,0,0,.18);
+    }
+
+    .anak-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.25);
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        margin-right: 14px;
+    }
+
+    /* ================= GLASS CARD ================= */
+    .glass-card {
+        border-radius: 20px;
         padding: 22px;
-        background: rgba(255,255,255,0.90);
+        background: rgba(255,255,255,0.95);
         backdrop-filter: blur(8px);
-        box-shadow: 0 8px 18px rgba(0,0,0,0.07);
-        transition: 0.25s ease;
-        border: none;
+        box-shadow: 0 10px 28px rgba(0,0,0,.10);
+        transition: .25s ease;
     }
 
     .glass-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+        transform: translateY(-4px);
+        box-shadow: 0 16px 36px rgba(0,0,0,.16);
     }
 
-    /* ==== CARD STYLE PENIMBANGAN (BLUE) ==== */
+    /* ================= SECTION HEADER ================= */
+    .section-header {
+        display: flex;
+        align-items: center;
+        font-weight: 700;
+        margin-bottom: 14px;
+        font-size: 16px;
+    }
+
+    .section-header i {
+        font-size: 22px;
+        margin-right: 10px;
+    }
+
+    /* ================= PENIMBANGAN ================= */
     .card-penimbangan {
-        background: linear-gradient(145deg, #e8f1ff, #f4f8ff);
+        background: linear-gradient(145deg, #eef4ff, #ffffff);
         border-left: 6px solid #3b82f6;
     }
 
-    .card-penimbangan .section-title {
-        color: #1d4ed8 !important;
-        display: flex;
-        align-items: center;
-    }
-
-    .card-penimbangan .section-title i {
-        font-size: 20px;
-        margin-right: 8px;
-        color: #3b82f6;
-    }
-
-    /* ==== CARD STYLE IMUNISASI (GREEN) ==== */
+    /* ================= IMUNISASI ================= */
     .card-imunisasi {
-        background: linear-gradient(145deg, #e8fff0, #f5fff9);
+        background: linear-gradient(145deg, #ecfdf5, #ffffff);
         border-left: 6px solid #22c55e;
     }
 
-    .card-imunisasi .section-title {
-        color: #15803d !important;
-        display: flex;
-        align-items: center;
-    }
-
-    .card-imunisasi .section-title i {
-        font-size: 20px;
-        margin-right: 8px;
-        color: #22c55e;
-    }
-
-    /* ===== TABLE STYLE ===== */
+    /* ================= TABLE ================= */
     .table thead {
         background: #f1f5f9;
         border-bottom: 1px solid #d9e3ee;
     }
 
     .table tbody tr:hover {
-        background: #eef6ff;
-    }
-
-    /* === SELECT STYLE === */
-    .select-modern {
-        border-radius: 12px;
-        padding: 10px 14px;
-        border: 1px solid #cbd5e1;
-        background: #ffffff;
-        font-size: 14px;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        background: #f8fafc;
     }
 
 </style>
 
+<div class="container-fluid py-4">
 
-<div class="container-fluid py-3">
-
-    <!-- PAGE HEADER -->
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
-        <div>
-            <h4 class="fw-bold mb-1">
-                <span class="title-icon"><i class="bi bi-activity"></i></span>
-                Riwayat Pemeriksaan Anak
-            </h4>
-            <div class="text-muted small">
-                Riwayat penimbangan & imunisasi dari anak-anak yang terdaftar.
+    {{-- ================= HEADER ================= --}}
+    <div class="page-header mb-4">
+        <div class="d-flex align-items-center">
+            <div class="icon">
+                <i class="bi bi-activity"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold mb-1">Riwayat Pemeriksaan Anak</h5>
+                <div class="small opacity-75">
+                    Riwayat penimbangan dan imunisasi anak
+                </div>
             </div>
         </div>
     </div>
 
-    {{-- Jika tidak ada anak --}}
+
     @if($anaks->isEmpty())
-        <div class="alert alert-light border small">
+        <div class="alert alert-light border-start border-success border-4 small">
             Belum ada anak yang terdaftar.
         </div>
 
     @else
 
-        {{-- PILIH ANAK --}}
-        <form method="GET" class="mb-4">
-            <label class="form-label text-muted small mb-1">Pilih Anak</label>
-            <select name="anak_id" class="form-select select-modern" onchange="this.form.submit()">
-                @foreach($anaks as $anak)
-                    <option value="{{ $anak->id }}"
-                        {{ $anakAktif && $anakAktif->id == $anak->id ? 'selected' : '' }}>
-                        {{ $anak->nama_lengkap ?? 'Tanpa Nama' }}
-                    </option>
-                @endforeach
-            </select>
-        </form>
+        {{-- ================= DROPDOWN PILIH ANAK ================= --}}
+        <div class="select-wrapper mb-3">
+            <form method="GET">
+                <label class="form-label small text-muted mb-1">
+                    Pilih Anak
+                </label>
+                <select name="anak_id" class="form-select select-modern" onchange="this.form.submit()">
+                    @foreach($anaks as $anak)
+                        <option value="{{ $anak->id }}"
+                            {{ $anakAktif && $anakAktif->id == $anak->id ? 'selected' : '' }}>
+                            {{ $anak->nama_lengkap ?? 'Tanpa Nama' }}
+                        </option>
+                    @endforeach
+                </select>
+            </form>
+        </div>
 
-        {{-- Jika anak tidak ditemukan --}}
-        @if(!$anakAktif)
-            <div class="alert alert-warning small">
-                Anak tidak ditemukan.
-            </div>
-
-        @else
-
-            <div class="row g-4">
-
-                {{-- ===================== PENIMBANGAN (BLUE CARD) ===================== --}}
-                <div class="col-12 col-lg-6">
-                    <div class="glass-card card-penimbangan h-100">
-
-                        <div class="section-title">
-                            <i class="bi bi-clipboard-pulse"></i> Riwayat Penimbangan
-                        </div>
-
-                        @if($riwayatPenimbangan->isEmpty())
-                            <div class="text-muted small">Belum ada riwayat penimbangan.</div>
-                        @else
-                            <div class="table-responsive">
-                                <table class="table table-sm align-middle">
-                                    <thead>
-                                        <tr class="small">
-                                            <th>Tanggal</th>
-                                            <th>BB (kg)</th>
-                                            <th>TB (cm)</th>
-                                            <th>Status Gizi</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="small">
-                                        @foreach($riwayatPenimbangan as $row)
-                                            @php
-                                                try {
-                                                    $tgl = \Carbon\Carbon::parse($row->tanggal)->translatedFormat('d M Y');
-                                                } catch (\Exception $e) { $tgl = $row->tanggal; }
-                                            @endphp
-                                            <tr>
-                                                <td>{{ $tgl }}</td>
-                                                <td>{{ $row->bb ?? '-' }}</td>
-                                                <td>{{ $row->tb ?? '-' }}</td>
-                                                <td>{{ $row->status_gizi ?? '-' }}</td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        @endif
-
+        {{-- ================= CARD ANAK AKTIF ================= --}}
+        @if($anakAktif)
+            <div class="anak-active-card mb-4">
+                <div class="anak-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <div>
+                    <div class="fw-bold">
+                        {{ $anakAktif->nama_lengkap }}
+                    </div>
+                    <div class="small opacity-75">
+                        NIK: {{ $anakAktif->nik ?? '-' }}
                     </div>
                 </div>
-
-                {{-- ===================== IMUNISASI (GREEN CARD) ===================== --}}
-                <div class="col-12 col-lg-6">
-                    <div class="glass-card card-imunisasi h-100">
-
-                        <div class="section-title">
-                            <i class="bi bi-syringe"></i> Riwayat Imunisasi
-                        </div>
-
-                        @if($riwayatImunisasi->isEmpty())
-                            <div class="text-muted small">Belum ada riwayat imunisasi.</div>
-                        @else
-                            <div class="table-responsive">
-                                <table class="table table-sm align-middle">
-                                    <thead>
-                                        <tr class="small">
-                                            <th>Tanggal</th>
-                                            <th>Jenis Imunisasi</th>
-                                            <th>Keterangan</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="small">
-                                        @foreach($riwayatImunisasi as $row)
-                                            @php
-                                                try {
-                                                    $tgl = \Carbon\Carbon::parse($row->tanggal)->translatedFormat('d M Y');
-                                                } catch (\Exception $e) { $tgl = $row->tanggal; }
-                                            @endphp
-                                            <tr>
-                                                <td>{{ $tgl }}</td>
-                                                <td>{{ $row->jenis_imunisasi ?? '-' }}</td>
-                                                <td>{{ $row->keterangan ?? '-' }}</td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        @endif
-
-                    </div>
-                </div>
-
             </div>
-
         @endif
 
+        {{-- ================= DATA ================= --}}
+        <div class="row g-4">
+
+            {{-- PENIMBANGAN --}}
+            <div class="col-12 col-lg-6">
+                <div class="glass-card card-penimbangan h-100">
+                    <div class="section-header">
+                        <i class="bi bi-clipboard-pulse"></i>
+                        Riwayat Penimbangan
+                    </div>
+
+                    @if($riwayatPenimbangan->isEmpty())
+                        <div class="text-muted small">Belum tersedia data.</div>
+                    @else
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle">
+                                <thead>
+                                    <tr class="small">
+                                        <th>Tanggal</th>
+                                        <th>BB</th>
+                                        <th>TB</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="small">
+                                    @foreach($riwayatPenimbangan as $row)
+                                        <tr>
+                                            <td>{{ \Carbon\Carbon::parse($row->tanggal)->translatedFormat('d M Y') }}</td>
+                                            <td>{{ $row->bb ?? '-' }}</td>
+                                            <td>{{ $row->tb ?? '-' }}</td>
+                                            <td>{{ $row->status_gizi ?? '-' }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            {{-- IMUNISASI --}}
+            <div class="col-12 col-lg-6">
+                <div class="glass-card card-imunisasi h-100">
+                    <div class="section-header">
+                        <i class="bi bi-syringe"></i>
+                        Riwayat Imunisasi
+                    </div>
+
+                    @if($riwayatImunisasi->isEmpty())
+                        <div class="text-muted small">Belum tersedia data.</div>
+                    @else
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle">
+                                <thead>
+                                    <tr class="small">
+                                        <th>Tanggal</th>
+                                        <th>Imunisasi</th>
+                                        <th>Keterangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="small">
+                                    @foreach($riwayatImunisasi as $row)
+                                        <tr>
+                                            <td>{{ \Carbon\Carbon::parse($row->tanggal)->translatedFormat('d M Y') }}</td>
+                                            <td>{{ $row->jenis_imunisasi ?? '-' }}</td>
+                                            <td>{{ $row->keterangan ?? '-' }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+                </div>
+
+            </div>
+        </div>
     @endif
 
 </div>

@@ -144,6 +144,25 @@
                     </div>
                 </div>
 
+                {{-- NIK IBU / WARGA (KHUSUS ADMIN & KADER) --}}
+@if(in_array(auth()->user()->role, ['admin','kader']))
+<div class="col-md-6">
+    <label class="form-label">
+        NIK Ibu / Warga <span class="text-danger">*</span>
+    </label>
+    <input type="text"
+           name="nik_ibu"
+           class="form-control @error('nik_ibu') is-invalid @enderror"
+           value="{{ old('nik_ibu') }}"
+           maxlength="16"
+           placeholder="Masukkan NIK orang tua (warga)">
+    @error('nik_ibu')
+        <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
+</div>
+@endif
+
+
                 <div class="d-flex gap-2 mt-4">
                     <button type="submit" class="btn btn-success px-4">Simpan</button>
                     <a href="{{ route('anak.index') }}" class="btn btn-outline-secondary">Batal</a>
